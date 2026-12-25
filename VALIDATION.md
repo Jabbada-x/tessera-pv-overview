@@ -1,5 +1,9 @@
 # Validation
 
+## 0.6.0-beta.1
+
+The official manifest check and native model tests passed. A native C++ adapter test with ArduinoJson 7.4.2 and Tessera/LVGL host doubles exercised separate Recorder replies, kW/Wh conversion, a missing day versus a measured zero, opening the detail card, tapping a bar, tile teardown with an open card and midnight rollover. AddressSanitizer and UndefinedBehaviorSanitizer passed. Firmware compilation, hardware touch behaviour and graphical rendering remain unverified. The strict preview command stopped before building because its Git dependency was unavailable.
+
 ## Physical displays
 
 On 2026-11-25 the maintainer confirmed successful use of the plugin on Guition 4-inch, 7-inch and 10-inch displays running Tessera 0.62.0. Light and dark appearance were also checked visually. These tests preceded the 0.5.1 palette update.

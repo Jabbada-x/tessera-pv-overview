@@ -28,7 +28,10 @@
     "deadband": "Richtungsschwelle",
     "deadband_hint": "Richtungsanzeige oberhalb dieser Schwelle, neutral unterhalb der halben Schwelle. Der Messwert bleibt unverändert.",
     "stale_minutes": "Maximales Messwertalter",
-    "stale_hint": "0 schaltet die Altersprüfung aus. Manche Integrationen melden nur Wertänderungen. Nur für regelmäßig gemeldete Sensoren aktivieren."
+    "stale_hint": "0 schaltet die Altersprüfung aus. Manche Integrationen melden nur Wertänderungen. Nur für regelmäßig gemeldete Sensoren aktivieren.",
+    "statistics": "Solarstatistik",
+    "history_meter": "Ertragszähler für Verlauf (optional)",
+    "history_hint": "PV-Energiezähler mit Summenstatistik in Wh oder kWh. Leer lassen, um den Tagesertrag zu verwenden."
   },
   "screen": {
     "solar": "Solar",
@@ -50,6 +53,12 @@
     "check_sensors": "Sensoren prüfen",
     "live": "Home Assistant",
     "decimal": ",",
-    "standby": "Standby"
+    "standby": "Standby",
+    "statistics": "Solarstatistik",
+    "max_short": "Max",
+    "peak": "Tagesmaximum",
+    "week": "Letzte 7 Tage · kWh",
+    "need_meter": "Ertragszähler auswählen",
+    "week_short": "7 Tage"
   }
 }

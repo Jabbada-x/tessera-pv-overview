@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.6.0 - 2026-12-26
+- Show the recorded daily AC peak on roomy solar cells. Tap any tile to inspect seven completed days of solar yield, with exact values on tap and an optional history meter.
+
 ## 0.5.1 - 2026-11-25
 - Use supported Tessera theme colours for solar and battery indicators. Rebuild the screen firmware to apply the update.
 - Set the estimated layout memory to 3072 bytes per tile.

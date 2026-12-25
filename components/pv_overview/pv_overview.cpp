@@ -1,5 +1,5 @@
 #include "pv_overview.h"
-#include "pv_model.h"
+#include "solar_card.h"
 #include <array>
 
 namespace esphome::pv_overview {
@@ -13,14 +13,19 @@ static constexpr Kind KINDS[] = {Kind::POWER, Kind::POWER, Kind::POWER, Kind::PO
 
 class OverviewTile : public tessera::Tile {
  public:
-  explicit OverviewTile(const tessera::Plugin *plugin) : plugin_(plugin) {}
+  explicit OverviewTile(PvOverview *plugin) : plugin_(plugin), history_(std::make_shared<SolarHistory>(plugin)) {}
   void create(const tessera::TileContext &c) override {
+    tile_ = c.tile;
+    history_->ids[0] = c.options["solar"] | "";
+    history_->ids[1] = c.options["history_meter"] | "";
+    if (history_->ids[1].empty()) history_->ids[1] = c.options["today"] | "";
     width_ = c.width;
     height_ = c.height;
     grid_invert_ = c.options["grid_invert"] | false;
     battery_invert_ = c.options["battery_invert"] | false;
     deadband_ = c.options["deadband"] | 10.0;
     max_age_ = static_cast<uint32_t>(c.options["stale_minutes"] | 0) * 60;
+    history_->max_age = max_age_;
     bool compact = std::strcmp(c.options["layout"] | "auto", "compact") == 0;
     for (int i = 0; i < 6; ++i) {
       configured_[i] = *(c.options[KEYS[i]] | "") != '\0';
@@ -79,6 +84,7 @@ class OverviewTile : public tessera::Tile {
       lv_obj_set_width(value_[i], cell_w_);
     }
     if (group_day) create_day(c.parent);
+    create_peak(c.parent);
     if (footer_h) {
       footer_ = ui::label(c.parent, Font::BODY, theme::MUTED);
       lv_obj_set_pos(footer_, 0, height_ - bh);
@@ -94,8 +100,13 @@ class OverviewTile : public tessera::Tile {
       if ((i == 1 && grid_invert_) || (i == 3 && battery_invert_)) readings_[i].value *= -1;
       if (i == 1 || i == 3) direction_[i] = readings_[i].status == Status::OK ? model::direction(readings_[i].value, direction_[i], deadband_) : 0;
     }
+    history_->today = readings_[5];
   }
-  void on_tick(uint32_t epoch) override { paint(epoch); }
+  void on_tap() override { plugin_->show_statistics(history_, tile_); }
+  void on_tick(uint32_t epoch) override {
+    history_->tick(epoch);
+    paint(epoch);
+  }
   void on_theme() override {
     for (int i = 0; i < 6; ++i) if (caption_[i]) ui::set_color(caption_[i], theme::MUTED);
     if (pack_) style_pack();
@@ -131,6 +142,7 @@ class OverviewTile : public tessera::Tile {
     add_link(parent, 1, hub_left + diameter + lane / 2, cy, lane, false);
     if (has_pack) create_pack(parent, top_h + lane, cy - diameter / 2 + diameter, gap);
     if (configured_[5]) create_day(parent);
+    create_peak(parent);
     hub_diameter_ = diameter;
   }
 
@@ -240,6 +252,16 @@ class OverviewTile : public tessera::Tile {
       flow_width_[3] = text_w;
       add_link(parent, 3, width_ / 2, (start + by) / 2, by - start, true);
     }
+  }
+
+  void create_peak(lv_obj_t *parent) {
+    const int line = ui::line_height(Font::BODY);
+    int needed = line * (day_ ? 3 : 2) + ui::line_height(Font::TITLE) + ui::px(10);
+    if (flow_) needed += ui::line_height(Font::ICON_SMALL);
+    if (!configured_[0] || cell_h_ < needed || cell_w_ < ui::text_width("Max 999999 W", Font::BODY)) return;
+    peak_ = ui::label(parent, Font::BODY, theme::MUTED);
+    lv_obj_set_width(peak_, cell_w_);
+    if (flow_) lv_obj_set_style_text_align(peak_, LV_TEXT_ALIGN_CENTER, 0);
   }
 
   void create_day(lv_obj_t *parent) {
@@ -360,7 +382,8 @@ class OverviewTile : public tessera::Tile {
       const int bh = ui::line_height(Font::BODY);
       const int icon_h = flow_ ? ui::line_height(Font::ICON_SMALL) + ui::px(2) : 0;
       const int room_w = flow_ ? flow_width_[i] : cell_w_;
-      const int day_h = i == 0 && day_ ? bh + ui::px(2) : 0;
+      const int extra_line = bh + ui::px(2);
+      const int day_h = i == 0 ? (int(day_ != nullptr) + int(peak_ != nullptr)) * extra_line : 0;
       const bool horizontal = small_ == model::SmallFlow::HORIZONTAL;
       const int row_h = i == 2 && home_h_ ? home_h_ : cell_h_;
       const int inset = horizontal ? small_inset_ : 0;
@@ -385,8 +408,17 @@ class OverviewTile : public tessera::Tile {
         lv_obj_set_pos(icons_[i], x_[i], top);
         paint_link(i, state, tone);
       }
-      if (day_h) lv_obj_set_pos(day_, x_[0], top + total + ui::px(2));
+      if (i == 0 && peak_) {
+        lv_obj_set_pos(peak_, x_[0], top + total + ui::px(2) + (day_ ? extra_line : 0));
+        ui::set_text(peak_, std::string(plugin_->text("max_short")) + " " + amount(plugin_, history_->peak, Kind::POWER));
+        ui::set_color(peak_, theme::MUTED);
+      }
+      if (i == 0 && day_) lv_obj_set_pos(day_, x_[0], top + total + ui::px(2));
       lv_obj_set_pos(caption_[i], x_[i], top + icon_h);
+      if (i == 0) {
+        auto hint = label + " · " + plugin_->text("week_short");
+        if (ui::text_width(hint, Font::BODY) <= room_w) label = hint;
+      }
       ui::set_text(caption_[i], show_caption ? label : "");
       lv_obj_set_pos(value_[i], x_[i], top + icon_h + (show_caption ? bh + ui::px(2) : 0));
     }
@@ -397,7 +429,10 @@ class OverviewTile : public tessera::Tile {
       ui::set_text(footer_, text);
     }
   }
-  const tessera::Plugin *plugin_;
+  PvOverview *plugin_;
+  std::shared_ptr<SolarHistory> history_;
+  lv_obj_t *peak_ = nullptr;
+  int tile_ = -1;
   std::array<model::Reading, 6> readings_{};
   std::array<bool, 6> configured_{};
   std::array<int, 6> direction_{}, order_{}, x_{}, y_{};
@@ -416,5 +451,16 @@ class OverviewTile : public tessera::Tile {
   double deadband_ = 10;
   bool grid_invert_ = false, battery_invert_ = false;
 };
-void PvOverview::setup() { add_tile("overview", [this]() { return new OverviewTile(this); }); }
+void PvOverview::setup() {
+  add_tile("overview", [this]() { return new OverviewTile(this); });
+  add_card("statistics", [this]() { return new SolarCard(this, opening_.lock()); }, true);
+}
+void PvOverview::show_statistics(const std::shared_ptr<SolarHistory> &source, int tile) {
+  opening_ = source;
+  tessera::open_card("pv_overview", "statistics", "", tile, text("statistics"));
+  opening_.reset();
+}
+void PvOverview::on_message(JsonObjectConst msg) {
+  for (auto *history = histories_; history; history = history->next) history->receive(msg);
+}
 }  // namespace esphome::pv_overview

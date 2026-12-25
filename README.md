@@ -2,6 +2,12 @@
 
 Track solar generation, grid exchange and home consumption alongside your battery’s charging or discharging power and state of charge. Each tile uses the Home Assistant sensors you choose.
 
+## Solar statistics
+
+Tap the tile for today's yield and recorded peak AC power, plus the seven completed local calendar days. Tap a bar to see its date and yield. Use Back to return. Roomy tiles also show the peak beside the solar reading.
+
+Recorder refreshes every 15 minutes. Its maximum can lag by a statistics interval. Select combined AC power in W/kW for multiple inverters. History defaults to the daily yield sensor. If it lacks sum statistics, select a cumulative PV energy counter in Wh/kWh under **Yield history meter**. Missing days leave gaps and a measured zero draws a thin bar. Use the same time zone on the display and in Home Assistant.
+
 ## Set up
 
 1. In Tessera, open **Plugins**, choose **PV overview** in the store and add it to your screen.

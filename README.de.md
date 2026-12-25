@@ -2,6 +2,12 @@
 
 Die Kachel zeigt PV-Leistung, Netzbezug oder Einspeisung und Hausverbrauch. Mit den optionalen Akkusensoren siehst du auch Lade- und Entladeleistung sowie den Ladestand.
 
+## Solarstatistik
+
+Tippe auf die Kachel, um den heutigen Ertrag, das Leistungsmaximum und die Erträge der letzten sieben abgeschlossenen Kalendertage zu sehen. Tippe auf einen Balken für Datum und Ertrag. Die Zurück-Taste führt zur Übersicht. Wenn genug Platz ist, steht das Maximum auch beim Solarwert.
+
+Home Assistant Recorder liefert alle 15 Minuten das aufgezeichnete Maximum des AC-Leistungssensors (W/kW) und die tägliche Änderung des Ertragszählers (Wh/kWh). Das Maximum kann um ein Statistikintervall nachlaufen. Bei mehreren Wechselrichtern einen gemeinsamen Leistungssensor verwenden. Standard für den Verlauf ist der gewählte Tagesertrag. Fehlt die Summenstatistik, unter **Ertragszähler für Verlauf** einen kumulativen PV-Zähler mit Summenstatistik wählen. Eine Lücke bedeutet fehlende Daten, ein flacher Balken einen gemessenen Nullertrag. Bildschirm und Home Assistant brauchen dieselbe Zeitzone.
+
 ## Einrichtung
 
 1. Öffne in Tessera **Plugins**, wähle im Katalog die **PV-Übersicht** und füge sie deinem Display hinzu.

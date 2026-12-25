@@ -28,7 +28,10 @@
     "deadband": "Direction threshold",
     "deadband_hint": "Direction changes above this threshold and returns to neutral below half of it. The measured value is unchanged.",
     "stale_minutes": "Maximum reading age",
-    "stale_hint": "0 disables age checking. Some integrations update only when a value changes; enable only for periodically reported sensors."
+    "stale_hint": "0 disables age checking. Some integrations update only when a value changes; enable only for periodically reported sensors.",
+    "statistics": "Solar statistics",
+    "history_meter": "Yield history meter (optional)",
+    "history_hint": "PV energy counter with sum statistics in Wh or kWh. Defaults to the daily yield sensor."
   },
   "screen": {
     "solar": "Solar",
@@ -50,6 +53,12 @@
     "check_sensors": "Check sensors",
     "live": "Home Assistant",
     "decimal": ".",
-    "standby": "Standby"
+    "standby": "Standby",
+    "statistics": "Solar statistics",
+    "max_short": "Max",
+    "peak": "Daily maximum",
+    "week": "Last 7 days · kWh",
+    "need_meter": "Select a yield meter",
+    "week_short": "7 days"
   }
 }
